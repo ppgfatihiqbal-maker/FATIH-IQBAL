@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Arena - Ular Tangga</title>
+<style>
+:root{--ink:#fff;--panel:#16213e;--panel2:#1f2f5a;--gold:#ffd23f;--ok:#2ecc71;--no:#ff5a5f;--mut:#a9b9d9}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;font-weight:700;color:var(--ink);background:#3a8dde}
+.sky{background:linear-gradient(#5db7ff,#bfe8ff 70%,#eaf8ff)}
+.screen{display:none;min-height:100%}
+.screen.on{display:block}
+#host.on{display:flex;flex-direction:column;height:100vh;position:relative;overflow:hidden}
+#host:before{content:"";position:absolute;left:5%;right:30%;top:2%;height:60%;pointer-events:none;
+ background:radial-gradient(circle at 50% 100%,transparent 52%,#ff5252 53% 55%,#ffb300 55% 57%,#ffee58 57% 59%,#66bb6a 59% 61%,#42a5f5 61% 63%,#7e57c2 63% 65%,transparent 66%);opacity:.75}
+.btn{font:inherit;font-size:20px;border:0;border-radius:12px;padding:13px 24px;background:var(--gold);color:#1b1b1b;cursor:pointer}
+.btn.alt{background:var(--panel2);color:#fff}
+.btn.sm{font-size:15px;padding:8px 14px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.ans:focus-visible{outline:4px solid #fff;outline-offset:2px}
+input,textarea{font:inherit;font-size:22px;padding:14px;border-radius:12px;border:3px solid #2d5a97;background:#0e1a35;color:#fff;width:100%;max-width:420px;margin:8px 0}
+textarea{max-width:none;font-size:15px;min-height:300px;font-family:Consolas,monospace;font-weight:400}
+.center{text-align:center;max-width:620px;margin:0 auto;padding:7vh 20px;color:#10264a}
+.center h1{font-size:clamp(34px,6vw,64px)}
+.center input{color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.err{color:#b00020;min-height:26px;margin-top:8px}
+.top{position:relative;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:rgba(22,33,62,.92)}
+.top .tag{background:var(--panel2);padding:8px 14px;border-radius:10px;font-size:16px}
+.top .tag b{color:var(--gold);letter-spacing:.1em}
+.main{position:relative;z-index:2;flex:1;display:flex;min-height:0}
+.stage{flex:1;perspective:1500px;display:flex;align-items:center;justify-content:center;min-width:0;padding:6px}
+.bw{width:min(100%,calc((100vh - 70px) * 1.35));transform:rotateX(26deg) scale(.93);transform-origin:50% 70%}
+#board{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 18px rgba(0,0,0,.35))}
+.tok{transition:transform .9s ease}
+.panel{width:340px;background:rgba(22,33,62,.96);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.panel.off{display:none}
+.panel h3{font-size:20px}
+.plist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:15px}
+.dot{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #fff}
+.pl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl small{color:var(--mut);font-weight:600}
+.x{background:#d32f2f;color:#fff;border:0;border-radius:8px;padding:4px 9px;cursor:pointer;font:inherit}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal.on{display:flex}
+.card{background:var(--panel);border-radius:16px;padding:22px;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.card h2{margin-bottom:10px}
+.mut{color:var(--mut);font-weight:600;font-size:15px}
+#qr{background:#fff;padding:10px;border-radius:10px;display:inline-block;margin:10px 0}
+.play{display:none;min-height:100%;flex-direction:column;padding:12px;background:var(--panel)}
+.play.on{display:flex}
+.pbar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;margin-bottom:10px;font-size:20px}
+.prog{height:14px;background:#0e1a35;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .6s}
+.msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;font-size:clamp(24px,5vw,44px)}
+.q{font-size:clamp(22px,4.4vw,40px);line-height:1.25;margin:6px 0 14px}
+.opts{display:grid;gap:10px}
+.ans{font:inherit;text-align:left;border:0;border-radius:14px;color:#fff;font-size:clamp(18px,3.6vw,30px);padding:16px 18px;cursor:pointer}
+.ans b{margin-right:10px}
+.ans[disabled]{opacity:.5}
+.dice{font-size:80px;line-height:1}
+.race{flex:1;display:none;flex-direction:column;gap:6px;padding:12px;overflow:auto;min-width:0}
+.lane{position:relative;flex:1 0 38px;background:rgba(22,33,62,.88);border-radius:10px;border-left:8px solid;overflow:hidden}
+.lane:after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/11px 11px}
+.rn{position:absolute;top:50%;transform:translateY(-50%);left:0;transition:left .9s ease;white-space:nowrap}
+.rb{display:inline-block;padding:5px 14px;border-radius:20px;font-size:clamp(15px,2.4vh,26px);color:#fff}
+.rl{position:absolute;right:34px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--mut)}
+@media (max-width:900px){.main{flex-direction:column}.panel{width:100%;max-height:34vh}}
+@media (prefers-reduced-motion:reduce){.tok,.prog i{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="screen on sky" id="home">
+  <div class="center">
+    <h1>Ular Tangga</h1>
+    <p style="font-size:22px;margin-top:6px">Study Arena</p>
+    <div class="row">
+      <button class="btn" id="btnHost">Saya Guru (layar IFP)</button>
+      <button class="btn alt" id="btnJoin">Saya Siswa</button>
+    </div>
+    <p class="err" id="homeErr"></p>
+    <p style="margin-top:14px"><a href="index.html" style="color:#10264a">Kembali ke Balapan Kelompok</a></p>
+  </div>
+</section>
+
+<section class="screen sky" id="join">
+  <div class="center">
+    <h1 style="font-size:36px">Masuk ke permainan</h1>
+    <input id="inCode" inputmode="numeric" maxlength="4" placeholder="Kode 4 angka" autocomplete="off">
+    <input id="inName" maxlength="18" placeholder="Nama kamu" autocomplete="off">
+    <div class="row"><button class="btn" id="btnEnter">Masuk</button><button class="btn alt" id="btnBack">Kembali</button></div>
+    <p class="err" id="joinErr"></p>
+  </div>
+</section>
+
+<section class="screen sky" id="host">
+  <div class="top">
+    <button class="btn sm alt" id="tMenu">Tutup Menu</button>
+    <span class="tag">KODE: <b id="tCode">----</b></span>
+    <span class="tag" id="tTimer">Menunggu</span>
+    <button class="btn sm alt" id="tLink">Link Siswa</button>
+    <button class="btn sm alt" id="tBank">Bank Soal</button>
+    <button class="btn sm" id="tView">Tampilan: Balapan</button>
+    <button class="btn sm alt" id="tRep">Laporan Nilai</button>
+  </div>
+  <div class="main">
+    <div class="stage" id="stage"><div class="bw"><div id="boardHolder"></div></div></div>
+    <div class="race" id="race"></div>
+    <aside class="panel" id="panel">
+      <h3 id="pTitle">Ruang Tunggu</h3>
+      <div class="mut" id="pSub"></div>
+      <div class="plist" id="pList"></div>
+      <button class="btn" id="btnGo" disabled>MULAI PERMAINAN</button>
+      <button class="btn alt" id="btnRep">Laporan Nilai (Word)</button>
+    </aside>
+  </div>
+</section>
+
+<section class="play" id="play">
+  <div class="pbar" id="pBar"><span id="sName"></span><span id="sPos">Kotak 0</span></div>
+  <div class="prog"><i id="sProg"></i></div>
+  <div class="msg" id="sMsg"></div>
+  <div id="sQ" style="display:none"><div class="q" id="sQt"></div><div class="opts" id="sOpts"></div></div>
+</section>
+
+<div class="modal" id="mLink"><div class="card" style="text-align:center">
+  <h2>Link untuk siswa</h2><p class="mut">Buka alamat ini di perangkat siswa, atau pindai QR</p>
+  <div id="qr"></div><p id="lUrl" style="word-break:break-all"></p>
+  <p class="mut" style="margin-top:6px">Kode ruangan: <b id="lCode" style="color:var(--gold)"></b></p>
+  <div class="row"><button class="btn" data-close="mLink">Tutup</button></div>
+</div></div>
+
+<div class="modal" id="mBank"><div class="card">
+  <h2>Bank Soal</h2>
+  <p class="mut">Satu soal per baris. Format: Pertanyaan | A | B | C | D | huruf jawaban benar (A/B/C/D)</p>
+  <textarea id="bankTxt" spellcheck="false"></textarea>
+  <p class="err" id="bankErr"></p>
+  <div class="row"><button class="btn" id="bankSave">Simpan</button><button class="btn alt" data-close="mBank">Tutup</button></div>
+</div></div>
+
+<div class="modal" id="mEnd"><div class="card" style="text-align:center">
+  <h2 style="font-size:36px">Permainan selesai!</h2>
+  <div id="endList" style="text-align:left;margin:14px 0"></div>
+  <div class="row"><button class="btn" id="btnEndRep">Laporan Nilai (Word)</button><button class="btn alt" id="btnNew">Main Lagi</button><button class="btn alt" data-close="mEnd">Tutup</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ============ 1. KONFIGURASI FIREBASE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBJT0Dk96AowbprLyXCQWapl5cxfwxtp4c",
+  authDomain: "study-arena-16.firebaseapp.com",
+  databaseURL: "https://study-arena-16-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "study-arena-16",
+  storageBucket: "study-arena-16.firebasestorage.app",
+  messagingSenderId: "613230772098",
+  appId: "1:613230772098:web:1bf0405d635cd289e6199b"
+};
+
+/* ============ 2. PENGATURAN & BANK SOAL BAWAAN ============
+   Soal bisa diganti lewat tombol "Bank Soal" di layar guru.
+   Format: Pertanyaan | A | B | C | D | huruf jawaban benar */
+const TITLE = "PJOK Kelas 5";
+const DURATION_MIN = 10; // lama permainan (menit)
+const DEFAULT_BANK = `Kemampuan otot melawan beban disebut... | Kekuatan | Kelincahan | Keseimbangan | Kelenturan | A
+Berlari zig-zag di antara cone melatih unsur kebugaran... | Daya tahan | Kelincahan | Kelenturan | Kekuatan | B
+Gerakan berpindah tempat disebut gerak... | Nonlokomotor | Manipulatif | Lokomotor | Statis | C
+Menekuk badan dan memutar di tempat termasuk gerak... | Nonlokomotor | Lokomotor | Manipulatif | Berpindah | A
+Melempar dan menangkap bola termasuk gerak... | Lokomotor | Nonlokomotor | Manipulatif | Pasif | C
+Tujuan utama pemanasan adalah... | Menyiapkan tubuh agar tidak cedera | Membuat badan lelah | Mencari juara | Menghabiskan waktu | A
+Kemampuan jantung dan paru-paru bekerja lama tanpa lelah berlebihan disebut... | Kecepatan | Daya tahan kardiorespirasi | Ketepatan | Koordinasi | B
+Setelah olahraga kita melakukan... | Pendinginan | Tidur langsung | Makan berlebihan | Berhenti total | A
+Olahraga yang melatih kelenturan adalah... | Senam lantai dan peregangan | Tolak peluru | Angkat beban berat | Tinju | A
+Kebiasaan sehat setelah berolahraga adalah... | Minum air putih dan istirahat cukup | Begadang | Jajan berlebihan | Tidak mandi | A`;
+
+/* ============ 3. UMUM ============ */
+const SNAKES = {27:7, 40:3, 54:34, 62:19, 87:57, 95:75};
+const LADDERS = {4:25, 9:31, 21:42, 28:84, 51:67, 72:91};
+const PC = ["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#d81b60","#6d4c41","#3949ab","#7cb342","#f4511e","#00897b"];
+const AC = ["#e53935","#1e88e5","#d99a00","#2e9e4f"];
+const LET = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const show = id => { document.querySelectorAll(".screen,.play").forEach(e => e.classList.remove("on")); $(id).classList.add("on"); };
+const pageUrl = () => location.href.split("?")[0].split("#")[0];
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).classList.remove("on"));
+
+let db = null;
+try { firebase.initializeApp(firebaseConfig); db = firebase.database(); }
+catch (e) { $("homeErr").textContent = "Koneksi Firebase gagal dimuat. Periksa internet."; }
+
+function parseBank(txt) {
+  const out = [];
+  txt.split("\n").forEach((line, i) => {
+    if (!line.trim()) return;
+    const p = line.split("|").map(s => s.trim());
+    const a = LET.indexOf((p[5] || "").toUpperCase());
+    if (p.length < 6 || a < 0 || p.slice(0,5).some(s => !s)) throw new Error("Baris " + (i + 1) + " belum sesuai format.");
+    out.push({q:p[0], o:p.slice(1,5), a});
+  });
+  if (!out.length) throw new Error("Bank soal masih kosong.");
+  return out;
+}
+function loadBankText() { try { return localStorage.getItem("sa_ut_bank") || DEFAULT_BANK; } catch (e) { return DEFAULT_BANK; } }
+
+$("btnHost").onclick = () => { if (db) startHost(); };
+$("btnJoin").onclick = () => show("join");
+$("btnBack").onclick = () => show("home");
+$("btnNew").onclick = () => location.reload();
+(function(){ const r = new URLSearchParams(location.search).get("room"); if (r) { $("inCode").value = r.replace(/\D/g,"").slice(0,4); show("join"); } })();
+
+/* ============ 4. PAPAN (SVG) ============ */
+function xy(n) {
+  const r = Math.floor((n - 1) / 10); let c = (n - 1) % 10; if (r % 2) c = 9 - c;
+  return {x:c * 100 + 50, y:(9 - r) * 100 + 50};
+}
+function buildBoard() {
+  const TC = ["#7c4dff","#29b6f6","#ec407a","#ffb300","#26a69a"];
+  let s = `<svg id="board" viewBox="-135 -10 1150 1020" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Papan ular tangga">`;
+  s += `<rect x="-130" y="860" width="120" height="140" rx="16" fill="#43a047" stroke="#fff" stroke-width="4"/><text x="-70" y="900" text-anchor="middle" font-size="26" fill="#fff" font-weight="800">START</text>`;
+  s += `<rect x="-6" y="-6" width="1012" height="1012" rx="18" fill="#fff"/>`;
+  for (let n = 1; n <= 100; n++) {
+    const p = xy(n), fill = n === 100 ? "#ffd23f" : TC[n % 5];
+    s += `<rect x="${p.x-48}" y="${p.y-48}" width="96" height="96" rx="10" fill="${fill}" opacity=".92"/>`;
+    s += `<text x="${p.x-38}" y="${p.y-22}" font-size="28" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1" font-weight="800">${n === 100 ? "FINISH" : n}</text>`;
+  }
+  Object.entries(LADDERS).forEach(([a, b]) => {
+    const A = xy(+a), B = xy(+b), dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), nx = -dy / L * 13, ny = dx / L * 13;
+    let g = `<g stroke-linecap="round">`;
+    [[1,"#fff",14],[1,"#8d5524",8]].forEach(([k, col, w]) => {
+      g += `<line x1="${A.x+nx}" y1="${A.y+ny}" x2="${B.x+nx}" y2="${B.y+ny}" stroke="${col}" stroke-width="${w}"/><line x1="${A.x-nx}" y1="${A.y-ny}" x2="${B.x-nx}" y2="${B.y-ny}" stroke="${col}" stroke-width="${w}"/>`;
+    });
+    const steps = Math.max(2, Math.floor(L / 40));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps, cx = A.x + dx * t, cy = A.y + dy * t;
+      g += `<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" stroke="#ffcc80" stroke-width="7"/>`;
+    }
+    s += g + `</g>`;
+  });
+  const SC = ["#ff5252","#00c853","#ff9100","#00b8d4","#e040fb","#ffd600"];
+  Object.entries(SNAKES).forEach(([a, b], i) => {
+    const H = xy(+a), T = xy(+b), dx = T.x - H.x, dy = T.y - H.y, L = Math.hypot(dx, dy), nx = -dy / L * 70, ny = dx / L * 70;
+    const d = `M${H.x} ${H.y} C${H.x+dx*.33+nx} ${H.y+dy*.33+ny} ${H.x+dx*.66-nx} ${H.y+dy*.66-ny} ${T.x} ${T.y}`;
+    s += `<g stroke-linecap="round" fill="none"><path d="${d}" stroke="#fff" stroke-width="24"/><path d="${d}" stroke="${SC[i]}" stroke-width="16"/></g>`;
+    s += `<circle cx="${H.x}" cy="${H.y}" r="20" fill="${SC[i]}" stroke="#fff" stroke-width="4"/><circle cx="${H.x-7}" cy="${H.y-5}" r="5" fill="#fff"/><circle cx="${H.x+7}" cy="${H.y-5}" r="5" fill="#fff"/><circle cx="${H.x-7}" cy="${H.y-5}" r="2.5" fill="#111"/><circle cx="${H.x+7}" cy="${H.y-5}" r="2.5" fill="#111"/>`;
+  });
+  return s + `<g id="toks"></g></svg>`;
+}
+
+/* ============ 5. SISI GURU (IFP) ============ */
+let H = {code:null, ref:null, players:{}, state:"lobby", bank:[], timer:null, endsAt:0, toks:{}};
+
+function startHost() {
+  let bank; try { bank = parseBank(loadBankText()); } catch (e) { bank = parseBank(DEFAULT_BANK); }
+  H.bank = bank;
+  H.code = String(Math.floor(1000 + Math.random() * 9000));
+  H.ref = db.ref("rooms/" + H.code);
+  H.ref.set({type:"ut", state:"lobby", title:TITLE, bank, duration:DURATION_MIN})
+    .then(() => {
+      $("tCode").textContent = H.code;
+      $("boardHolder").innerHTML = buildBoard();
+      show("host");
+      H.ref.child("players").on("value", s => { H.players = s.val() || {}; renderPanel(); renderToks(); renderRace(); checkWin(); });
+    })
+    .catch(() => { $("homeErr").textContent = "Gagal membuat ruangan. Periksa aturan (Rules) database Firebase."; });
+}
+
+const plist = () => Object.entries(H.players).filter(([, p]) => p && p.name).map(([id, p]) => ({id, ...p}))
+  .sort((a, b) => (a.joined || 0) - (b.joined || 0));
+const ranked = () => plist().sort((a, b) => (b.pos || 0) - (a.pos || 0) || (b.benar || 0) - (a.benar || 0));
+
+function renderPanel() {
+  const L = H.state === "lobby" ? plist() : ranked();
+  $("pTitle").textContent = H.state === "lobby" ? "Ruang Tunggu" : H.state === "playing" ? "Peringkat Langsung" : "Hasil Akhir";
+  $("pSub").textContent = H.state === "lobby" ? "Siswa masuk: " + L.length + " (buka Link Siswa)" : "Kotak 100 = finis";
+  $("pList").innerHTML = L.map((p, i) => `<div class="pl"><span class="dot" style="background:${PC[p.color % PC.length]}"></span>
+    <span class="nm">${H.state === "lobby" ? "" : (i + 1) + ". "}${esc(p.name)}</span>
+    <small>${H.state === "lobby" ? "\u2713 Siap" : "Kotak " + (p.pos || 0)}</small>
+    ${H.state === "lobby" ? `<button class="x" data-k="${p.id}" aria-label="Keluarkan ${esc(p.name)}">\u{1F5D1}</button>` : ""}</div>`).join("");
+  $("pList").querySelectorAll("[data-k]").forEach(b => b.onclick = () => H.ref.child("players/" + b.dataset.k).remove());
+  $("btnGo").disabled = H.state === "lobby" ? L.length < 1 : false;
+  $("btnGo").textContent = H.state === "lobby" ? "MULAI PERMAINAN" : H.state === "playing" ? "AKHIRI PERMAINAN" : "MAIN LAGI";
+}
+
+function renderToks() {
+  const g = document.getElementById("toks"); if (!g) return;
+  const L = plist(), seen = {}, count = {};
+  L.forEach(p => {
+    const pos = p.pos || 0, k = count[pos] = (count[pos] || 0) + 1, i = k - 1;
+    const base = pos === 0 ? {x:-70, y:940} : xy(pos);
+    const x = base.x + ((i % 3) - 1) * 28, y = base.y + (Math.floor(i / 3) - 0.3) * 28 + 12;
+    let el = H.toks[p.id];
+    if (!el) {
+      el = document.createElementNS("http://www.w3.org/2000/svg", "g"); el.setAttribute("class", "tok");
+      el.innerHTML = `<circle r="20" fill="${PC[p.color % PC.length]}" stroke="#fff" stroke-width="4"/><text text-anchor="middle" y="7" font-size="19" fill="#fff" font-weight="800">${esc(p.name.slice(0, 2).toUpperCase())}</text>`;
+      el.style.transform = `translate(${x}px,${y}px)`; g.appendChild(el); H.toks[p.id] = el;
+    }
+    el.style.transform = `translate(${x}px,${y}px)`; seen[p.id] = 1;
+  });
+  Object.keys(H.toks).forEach(id => { if (!seen[id]) { H.toks[id].remove(); delete H.toks[id]; } });
+}
+
+$("btnGo").onclick = () => {
+  if (H.state === "lobby") {
+    H.state = "playing"; H.endsAt = Date.now() + DURATION_MIN * 60000;
+    H.ref.update({state:"playing", endsAt:H.endsAt, bank:H.bank});
+    H.timer = setInterval(tick, 500); tick(); renderPanel();
+  } else if (H.state === "playing") endGame();
+  else location.reload();
+};
+function tick() {
+  const left = Math.max(0, Math.ceil((H.endsAt - Date.now()) / 1000));
+  $("tTimer").textContent = "Sisa waktu " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  if (left <= 0) endGame();
+}
+function checkWin() { if (H.state === "playing" && plist().some(p => (p.pos || 0) >= 100)) endGame(); }
+function endGame() {
+  if (H.state === "ended") return;
+  H.state = "ended"; clearInterval(H.timer); $("tTimer").textContent = "Selesai";
+  H.ref.update({state:"ended"}); renderPanel();
+  const R = ranked(), med = ["\u{1F947}","\u{1F948}","\u{1F949}"];
+  $("endList").innerHTML = R.slice(0, 10).map((p, i) => `<div class="pl" style="font-size:20px;margin:6px 0"><span class="dot" style="background:${PC[p.color % PC.length]}"></span><span class="nm">${med[i] || (i + 1) + "."} ${esc(p.name)}</span><small>Kotak ${p.pos || 0} | Benar ${p.benar || 0}</small></div>`).join("");
+  $("mEnd").classList.add("on");
+}
+
+function renderRace() {
+  const box = $("race"); if (!box) return;
+  H.lanes = H.lanes || {};
+  const L = plist(), seen = {}, mx = Math.max(0, ...L.map(p => p.pos || 0));
+  L.forEach(p => {
+    let o = H.lanes[p.id];
+    if (!o) {
+      const lane = document.createElement("div"); lane.className = "lane"; lane.style.borderColor = PC[p.color % PC.length];
+      lane.innerHTML = '<div class="rn"><span class="rb"></span></div><span class="rl">FINISH</span>';
+      box.appendChild(lane); o = H.lanes[p.id] = {lane, rn:lane.firstChild, rb:lane.querySelector(".rb")};
+      o.rb.style.background = PC[p.color % PC.length];
+    }
+    const pos = Math.min(p.pos || 0, 100);
+    o.rb.textContent = "\u{1F3C3} " + p.name + " \u00B7 " + pos + (pos > 0 && pos === mx ? " \u{1F451}" : "");
+    o.rn.style.left = "calc((100% - 270px) * " + (pos / 100) + ")"; seen[p.id] = 1;
+  });
+  Object.keys(H.lanes).forEach(id => { if (!seen[id]) { H.lanes[id].lane.remove(); delete H.lanes[id]; } });
+}
+$("tView").onclick = () => {
+  const race = $("race").style.display !== "flex";
+  $("race").style.display = race ? "flex" : "none"; $("stage").style.display = race ? "none" : "flex";
+  $("tView").textContent = race ? "Tampilan: Papan" : "Tampilan: Balapan";
+};
+$("tMenu").onclick = () => { const p = $("panel"); p.classList.toggle("off"); $("tMenu").textContent = p.classList.contains("off") ? "Buka Menu" : "Tutup Menu"; };
+$("tLink").onclick = () => {
+  const url = pageUrl() + "?room=" + H.code;
+  $("lUrl").textContent = pageUrl(); $("lCode").textContent = H.code; $("qr").innerHTML = "";
+  if (window.QRCode) new QRCode($("qr"), {text:url, width:200, height:200});
+  $("mLink").classList.add("on");
+};
+$("tBank").onclick = () => { $("bankTxt").value = loadBankText(); $("bankErr").textContent = ""; $("mBank").classList.add("on"); };
+$("bankSave").onclick = () => {
+  try {
+    const b = parseBank($("bankTxt").value);
+    try { localStorage.setItem("sa_ut_bank", $("bankTxt").value); } catch (e) {}
+    H.bank = b; if (H.state === "lobby") H.ref.child("bank").set(b);
+    $("bankErr").style.color = "#7dff9a"; $("bankErr").textContent = b.length + " soal tersimpan" + (H.state !== "lobby" ? " (berlaku untuk permainan berikutnya)" : ".");
+  } catch (e) { $("bankErr").style.color = "#ff8a8a"; $("bankErr").textContent = e.message; }
+};
+function report() {
+  const R = ranked(), tgl = new Date().toLocaleDateString("id-ID", {day:"numeric", month:"long", year:"numeric"});
+  const rows = R.map((p, i) => { const t = (p.benar || 0) + (p.salah || 0), n = t ? Math.round((p.benar || 0) / t * 100) : 0;
+    return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${p.benar || 0}</td><td>${p.salah || 0}</td><td>${n}</td><td>${p.pos || 0}</td></tr>`; }).join("");
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"></head><body>
+    <h2>Laporan Nilai - Ular Tangga</h2><p>${esc(TITLE)}<br>Tanggal: ${tgl}<br>Kode ruangan: ${H.code}</p>
+    <table border="1" cellspacing="0" cellpadding="6"><tr><th>No</th><th>Nama</th><th>Benar</th><th>Salah</th><th>Nilai</th><th>Posisi akhir</th></tr>${rows}</table>
+    <p>Nilai = jawaban benar dibagi total jawaban x 100.</p></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + html], {type:"application/msword"}));
+  a.download = "Laporan_Nilai_Ular_Tangga.doc"; document.body.appendChild(a); a.click(); a.remove();
+}
+$("tRep").onclick = report; $("btnRep").onclick = report; $("btnEndRep").onclick = report;
+
+/* ============ 6. SISI SISWA ============ */
+let S = {code:null, pid:null, ref:null, name:"", color:0, pos:0, benar:0, salah:0, bank:[], order:[], qi:0, busy:false, over:false, kicked:false};
+
+$("btnEnter").onclick = () => {
+  const code = $("inCode").value.trim(), name = $("inName").value.trim(), err = $("joinErr"); err.textContent = "";
+  if (!db) return;
+  if (!/^\d{4}$/.test(code)) { err.textContent = "Kode harus 4 angka."; return; }
+  if (!name) { err.textContent = "Isi namamu dulu."; return; }
+  db.ref("rooms/" + code).once("value").then(s => {
+    if (!s.exists() || s.val().type !== "ut") { err.textContent = "Kode tidak ditemukan. Cek lagi kode di layar IFP."; return; }
+    const v = s.val();
+    if (v.state === "ended") { err.textContent = "Permainan sudah selesai."; return; }
+    const n = Object.keys(v.players || {}).length, ref = db.ref("rooms/" + code + "/players").push();
+    return ref.set({name, color:n % PC.length, pos:0, benar:0, salah:0, joined:firebase.database.ServerValue.TIMESTAMP}).then(() => {
+      S = {code, pid:ref.key, ref:db.ref("rooms/" + code), name, color:n % PC.length, pos:0, benar:0, salah:0, bank:[], order:[], qi:0, busy:false, over:false, kicked:false};
+      startPlay();
+    });
+  }).catch(() => { err.textContent = "Gagal terhubung. Periksa internet atau aturan database."; });
+};
+
+function startPlay() {
+  show("play"); $("pBar").style.background = PC[S.color]; $("sName").textContent = S.name;
+  let started = false;
+  S.ref.on("value", s => {
+    const r = s.val(); if (!r) return;
+    if (!r.players || !r.players[S.pid]) { S.kicked = true; S.over = true; $("sQ").style.display = "none"; $("sMsg").style.display = "flex"; $("sMsg").innerHTML = "Kamu dikeluarkan dari ruangan<br><span class='mut'>Muat ulang halaman untuk masuk lagi</span>"; return; }
+    if (r.state === "lobby") { $("sMsg").style.display = "flex"; $("sMsg").innerHTML = "Kamu sudah masuk!<br><span class='mut'>Tunggu guru memulai permainan</span>"; }
+    if (r.state === "playing" && !started) {
+      started = true; S.bank = r.bank || [];
+      S.order = S.bank.map((_, i) => i).sort(() => Math.random() - .5);
+      nextQ();
+    }
+    if (r.state === "ended" && !S.over) finishScreen(r);
+  });
+}
+
+function nextQ() {
+  if (S.over || S.kicked) return;
+  const i = S.order[S.qi % S.order.length]; S.qi++; const Q = S.bank[i]; S.busy = false;
+  $("sMsg").style.display = "none"; $("sQ").style.display = "block";
+  $("sQt").textContent = Q.q;
+  $("sOpts").innerHTML = Q.o.map((t, k) => `<button class="ans" data-k="${k}" style="background:${AC[k]}"><b>${LET[k]}</b>${esc(t)}</button>`).join("");
+  $("sOpts").querySelectorAll(".ans").forEach(b => b.onclick = () => answer(+b.dataset.k, Q));
+}
+
+function say(html) { $("sQ").style.display = "none"; $("sMsg").style.display = "flex"; $("sMsg").innerHTML = html; }
+
+function answer(k, Q) {
+  if (S.busy) return; S.busy = true;
+  document.querySelectorAll(".ans").forEach(b => b.disabled = true);
+  if (k !== Q.a) {
+    S.salah++; save();
+    say(`<span style="color:var(--no)">Belum tepat</span><span class="mut">Jawaban benar: ${LET[Q.a]}</span>`);
+    return void setTimeout(nextQ, 2200);
+  }
+  S.benar++;
+  const d = 1 + Math.floor(Math.random() * 6); let t = 0;
+  say(`<span style="color:var(--ok)">Benar!</span><div class="dice" id="dice">\u{1F3B2}</div><span class="mut">Melempar dadu...</span>`);
+  const iv = setInterval(() => { const e = $("dice"); if (e) e.textContent = 1 + Math.floor(Math.random() * 6); if (++t > 8) { clearInterval(iv); land(d); } }, 90);
+}
+
+function land(d) {
+  let p = Math.min(100, S.pos + d), note = "";
+  if (LADDERS[p]) { note = "Naik tangga ke kotak " + LADDERS[p] + "!"; p = LADDERS[p]; }
+  else if (SNAKES[p]) { note = "Digigit ular, turun ke kotak " + SNAKES[p] + "!"; p = SNAKES[p]; }
+  S.pos = p; save();
+  say(`<div class="dice">${d}</div>Maju ${d} langkah<span style="color:var(--gold)">${note || "Kotak " + p}</span>`);
+  if (p >= 100) { S.over = true; return void setTimeout(() => S.ref.once("value").then(s => finishScreen(s.val() || {})), 1500); }
+  setTimeout(nextQ, 2600);
+}
+
+function save() {
+  $("sPos").textContent = "Kotak " + S.pos; $("sProg").style.width = S.pos + "%";
+  if (!S.kicked) S.ref.child("players/" + S.pid).update({pos:S.pos, benar:S.benar, salah:S.salah});
+}
+
+function finishScreen(r) {
+  S.over = true;
+  const L = Object.entries(r.players || {}).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.pos || 0) - (a.pos || 0) || (b.benar || 0) - (a.benar || 0));
+  const rank = L.findIndex(p => p.id === S.pid) + 1;
+  say(`Permainan selesai!<br>Peringkat ${rank || "-"} dari ${L.length}<span class="mut">Benar ${S.benar} | Salah ${S.salah} | Kotak ${S.pos}</span>`);
+}
+</script>
+</body>
+</html>
