@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Arena - Balapan Kelompok</title>
+<style>
+:root{--bg:#0b1f3a;--panel:#12305a;--ink:#ffffff;--mut:#9db4d3;--gold:#ffd23f;--ok:#2ecc71;--no:#ff5a5f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-weight:700}
+.screen{display:none;min-height:100%;padding:28px}
+.screen.on{display:block}
+h1{font-size:clamp(34px,6vw,72px);line-height:1.05}
+h2{font-size:clamp(24px,3.4vw,44px)}
+.mut{color:var(--mut);font-weight:600}
+.btn{font:inherit;font-size:22px;border:0;border-radius:14px;padding:16px 28px;background:var(--gold);color:#1b1b1b;cursor:pointer}
+.btn.alt{background:var(--panel);color:#fff;border:2px solid #2d5a97}
+.btn:focus-visible,input:focus-visible,.ans:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.btn[disabled]{opacity:.45;cursor:default}
+input{font:inherit;font-size:26px;padding:16px;border-radius:12px;border:3px solid #2d5a97;background:#0a1830;color:#fff;width:100%;max-width:420px;margin:8px 0}
+.center{text-align:center;max-width:620px;margin:0 auto;padding-top:6vh}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.err{color:var(--no);min-height:28px;margin-top:8px}
+.code{font-size:clamp(70px,14vw,170px);letter-spacing:.12em;color:var(--gold);line-height:1}
+.lobby{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;margin:24px 0}
+#qr{background:#fff;padding:12px;border-radius:12px;min-width:200px;min-height:200px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.chip{padding:12px 20px;border-radius:30px;font-size:24px;color:#fff}
+.qbox{background:var(--panel);border-radius:18px;padding:20px 28px;margin:14px 0}
+.qtext{font-size:clamp(26px,3.6vw,48px);line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.opt{background:#0a1830;border-radius:12px;padding:14px 18px;font-size:clamp(20px,2.6vw,34px)}
+.opt b{color:var(--gold);margin-right:10px}
+.opt.right{background:var(--ok);color:#06210f}
+.opt.dim{opacity:.35}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.timer{font-size:clamp(34px,5vw,64px);color:var(--gold);min-width:90px;text-align:right}
+.track{position:relative;height:clamp(46px,7vh,70px);margin:8px 0;background:#0a1830;border-radius:12px;overflow:hidden;border-left:6px solid}
+.track:after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/11px 11px}
+.runner{position:absolute;top:50%;transform:translateY(-50%);left:0;transition:left .9s ease;font-size:clamp(28px,4.4vh,44px);white-space:nowrap}
+.runner span{padding:4px 12px;border-radius:20px;color:#fff;font-size:clamp(16px,2.4vh,24px);margin-left:6px}
+.pts{position:absolute;right:40px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--gold)}
+.play{display:none;min-height:100%;flex-direction:column;padding:14px}
+.play.on{display:flex}
+.pbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-radius:12px;margin-bottom:12px;font-size:22px}
+.pans{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{font:inherit;border:0;border-radius:18px;color:#fff;font-size:clamp(46px,12vw,110px);cursor:pointer;min-height:130px}
+.ans small{display:block;font-size:.2em}
+.ans[disabled]{opacity:.35}
+.ans.me{opacity:1;outline:6px solid #fff}
+.msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;font-size:clamp(26px,5vw,48px)}
+.podium{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:30px 0;min-height:260px}
+.pod{width:min(26vw,220px);border-radius:14px 14px 0 0;text-align:center;padding:12px 6px;color:#fff;font-size:clamp(18px,2.4vw,30px)}
+@media (max-width:600px){.opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.runner{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- BERANDA -->
+<section class="screen on" id="home">
+  <div class="center">
+    <h1>Study Arena</h1>
+    <h2 class="mut">Balapan Kelompok</h2>
+    <div class="row">
+      <button class="btn" id="btnHost">Saya Guru (layar IFP)</button>
+      <button class="btn alt" id="btnJoin">Saya Siswa</button>
+    </div>
+    <p class="err" id="homeErr"></p>
+  </div>
+</section>
+
+<!-- SISWA: MASUK -->
+<section class="screen" id="join">
+  <div class="center">
+    <h2>Masuk ke permainan</h2>
+    <p class="mut">Masukkan kode yang tampil di layar IFP</p>
+    <input id="inCode" inputmode="numeric" maxlength="4" placeholder="Kode 4 angka" autocomplete="off">
+    <input id="inName" maxlength="18" placeholder="Nama kelompok" autocomplete="off">
+    <div class="row"><button class="btn" id="btnEnter">Masuk</button><button class="btn alt" id="btnBack">Kembali</button></div>
+    <p class="err" id="joinErr"></p>
+  </div>
+</section>
+
+<!-- GURU: LOBI -->
+<section class="screen" id="hLobby">
+  <div class="center" style="max-width:1100px;padding-top:2vh">
+    <h2 class="mut">Buka alamat ini di Chromebook, lalu masukkan kode</h2>
+    <div class="lobby">
+      <div><div class="code" id="hCode">----</div></div>
+      <div id="qr"></div>
+    </div>
+    <p class="mut" id="hUrl" style="font-size:20px;word-break:break-all"></p>
+    <h2 style="margin:20px 0 10px">Kelompok yang sudah masuk: <span id="hCount">0</span></h2>
+    <div class="chips" id="hChips"></div>
+    <div class="row"><button class="btn" id="btnStart" disabled>Mulai Balapan</button></div>
+  </div>
+</section>
+
+<!-- GURU: PERMAINAN -->
+<section class="screen" id="hGame">
+  <div class="bar">
+    <h2 id="hQno">Soal</h2>
+    <div class="mut" id="hAnswered"></div>
+    <div class="timer" id="hTimer">20</div>
+  </div>
+  <div class="qbox"><div class="qtext" id="hQ"></div><div class="opts" id="hOpts"></div></div>
+  <div id="hTracks"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="btnReveal">Buka Jawaban</button>
+    <button class="btn" id="btnNext" style="display:none">Soal Berikutnya</button>
+  </div>
+</section>
+
+<!-- GURU: HASIL -->
+<section class="screen" id="hEnd">
+  <div class="center" style="max-width:1000px;padding-top:2vh">
+    <h1>Pemenang!</h1>
+    <div class="podium" id="hPodium"></div>
+    <div class="chips" id="hRank"></div>
+    <div class="row"><button class="btn" id="btnNew">Main Lagi</button></div>
+  </div>
+</section>
+
+<!-- SISWA: PERMAINAN -->
+<section class="play" id="play">
+  <div class="pbar" id="pBar"><span id="pName"></span><span id="pScore"></span></div>
+  <div class="msg" id="pMsg"></div>
+  <div class="pans" id="pAns" style="display:none"></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ============ 1. KONFIGURASI FIREBASE ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBJT0Dk96AowbprLyXCQWapl5cxfwxtp4c",
+  authDomain: "study-arena-16.firebaseapp.com",
+  databaseURL: "https://study-arena-16-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "study-arena-16",
+  storageBucket: "study-arena-16.firebasestorage.app",
+  messagingSenderId: "613230772098",
+  appId: "1:613230772098:web:1bf0405d635cd289e6199b"
+};
+
+/* ============ 2. BANK SOAL (ganti sesuai materi) ============
+   q = pertanyaan, o = 4 pilihan (A-D), a = nomor jawaban benar (0=A, 1=B, 2=C, 3=D) */
+const GAME_TITLE = "PJOK Kelas 5 - Kebugaran dan Gerak Dasar";
+const TIME = 20; // detik per soal
+const QUESTIONS = [
+  {q:"Kemampuan otot atau sekelompok otot melawan beban disebut...", o:["Kekuatan","Kelincahan","Keseimbangan","Kelenturan"], a:0},
+  {q:"Berlari zig-zag di antara cone melatih unsur kebugaran...", o:["Daya tahan","Kelincahan","Kelenturan","Kekuatan"], a:1},
+  {q:"Gerakan berpindah tempat disebut gerak...", o:["Nonlokomotor","Manipulatif","Lokomotor","Statis"], a:2},
+  {q:"Menekuk badan, memutar, dan meregang di tempat termasuk gerak...", o:["Nonlokomotor","Lokomotor","Manipulatif","Berpindah"], a:0},
+  {q:"Melempar dan menangkap bola termasuk gerak...", o:["Lokomotor","Nonlokomotor","Manipulatif","Pasif"], a:2},
+  {q:"Tujuan utama pemanasan sebelum berolahraga adalah...", o:["Menyiapkan tubuh agar tidak cedera","Membuat badan lelah","Mencari juara","Menghabiskan waktu"], a:0},
+  {q:"Kemampuan jantung dan paru-paru bekerja lama tanpa lelah berlebihan disebut...", o:["Kecepatan","Daya tahan kardiorespirasi","Ketepatan","Koordinasi"], a:1},
+  {q:"Setelah olahraga, kita melakukan...", o:["Pendinginan","Tidur langsung","Makan berlebihan","Berhenti total"], a:0},
+  {q:"Contoh olahraga yang melatih kelenturan adalah...", o:["Senam lantai dan peregangan","Tolak peluru","Angkat beban berat","Tinju"], a:0},
+  {q:"Kebiasaan hidup sehat setelah berolahraga adalah...", o:["Minum air putih dan istirahat cukup","Begadang","Jajan berlebihan","Tidak mandi"], a:0}
+];
+
+/* ============ 3. KODE PERMAINAN ============ */
+const COLORS = ["#e53935","#1e88e5","#2e9e4f","#f08a00","#8e3fb0","#00a3b4","#d6336c","#6d5a4a"];
+const SHAPES = ["\u25B2","\u25C6","\u25CF","\u25A0"];
+const ANS_COLORS = ["#e53935","#1e88e5","#d99a00","#2e9e4f"];
+const LETTERS = ["A","B","C","D"];
+const MAXG = 8;
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll(".screen,.play").forEach(e => e.classList.remove("on")); $(id).classList.add("on"); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let db = null;
+try { firebase.initializeApp(firebaseConfig); db = firebase.database(); }
+catch (e) { $("homeErr").textContent = "Koneksi Firebase gagal dimuat. Periksa internet atau konfigurasi."; }
+
+const pageUrl = () => location.href.split("?")[0].split("#")[0];
+$("btnHost").onclick = () => { if (!db) return; startHost(); };
+$("btnJoin").onclick = () => show("join");
+$("btnBack").onclick = () => show("home");
+$("btnNew").onclick = () => location.reload();
+(function(){ const r = new URLSearchParams(location.search).get("room"); if (r) { $("inCode").value = r.replace(/\D/g,"").slice(0,4); show("join"); } })();
+
+/* ============ 4. SISI GURU (IFP) ============ */
+let H = {code:null, ref:null, groups:{}, q:-1, timer:null, endsAt:0, revealed:false, answersRef:null};
+
+function startHost() {
+  H.code = String(Math.floor(1000 + Math.random() * 9000));
+  H.ref = db.ref("rooms/" + H.code);
+  H.ref.set({state:"lobby", qIndex:-1, total:QUESTIONS.length, title:GAME_TITLE})
+    .then(() => {
+      $("hCode").textContent = H.code;
+      const url = pageUrl() + "?room=" + H.code;
+      $("hUrl").textContent = pageUrl();
+      $("qr").innerHTML = "";
+      if (window.QRCode) new QRCode($("qr"), {text:url, width:200, height:200});
+      show("hLobby");
+      H.ref.child("groups").on("value", s => { H.groups = s.val() || {}; renderLobby(); renderTracks(); });
+    })
+    .catch(() => { $("homeErr").textContent = "Gagal membuat ruangan. Periksa aturan (Rules) database Firebase."; });
+}
+
+function sortedGroups() {
+  return Object.entries(H.groups).map(([id,g]) => ({id, ...g})).sort((a,b) => (a.joined||0) - (b.joined||0));
+}
+
+function renderLobby() {
+  const gs = sortedGroups();
+  $("hCount").textContent = gs.length;
+  $("hChips").innerHTML = gs.map(g => `<span class="chip" style="background:${COLORS[g.color % MAXG]}">${esc(g.name)}</span>`).join("");
+  $("btnStart").disabled = gs.length < 1;
+}
+
+$("btnStart").onclick = () => nextQuestion();
+
+function nextQuestion() {
+  H.q++;
+  if (H.q >= QUESTIONS.length) return finish();
+  H.revealed = false;
+  const Q = QUESTIONS[H.q];
+  $("hQno").textContent = "Soal " + (H.q + 1) + " dari " + QUESTIONS.length;
+  $("hQ").textContent = Q.q;
+  $("hOpts").innerHTML = Q.o.map((t,i) => `<div class="opt" id="opt${i}"><b>${LETTERS[i]}</b>${esc(t)}</div>`).join("");
+  $("btnReveal").style.display = ""; $("btnNext").style.display = "none";
+  show("hGame");
+  H.ref.update({state:"question", qIndex:H.q, correct:null});
+  H.endsAt = Date.now() + TIME * 1000;
+  clearInterval(H.timer);
+  H.timer = setInterval(tick, 250); tick();
+  if (H.answersRef) H.answersRef.off();
+  H.answersRef = H.ref.child("answers/" + H.q);
+  H.answersRef.on("value", s => {
+    const n = s.numChildren(), total = Object.keys(H.groups).length;
+    $("hAnswered").textContent = "Sudah menjawab: " + n + " / " + total;
+    if (!H.revealed && total > 0 && n >= total) reveal();
+  });
+  renderTracks();
+}
+
+function tick() {
+  const left = Math.max(0, Math.ceil((H.endsAt - Date.now()) / 1000));
+  $("hTimer").textContent = left;
+  if (left <= 0 && !H.revealed) reveal();
+}
+$("btnReveal").onclick = () => reveal();
+
+function reveal() {
+  if (H.revealed) return;
+  H.revealed = true; clearInterval(H.timer);
+  const Q = QUESTIONS[H.q];
+  H.ref.child("answers/" + H.q).once("value").then(s => {
+    const ans = s.val() || {}, up = {};
+    const right = Object.entries(ans).filter(([,v]) => v.c === Q.a).sort((a,b) => a[1].t - b[1].t);
+    Object.keys(H.groups).forEach(id => { up["groups/" + id + "/last"] = 0; });
+    right.forEach(([id], i) => {
+      const pts = i === 0 ? 2 : 1; // yang tercepat mendapat bonus
+      up["groups/" + id + "/last"] = pts;
+      up["groups/" + id + "/score"] = ((H.groups[id] && H.groups[id].score) || 0) + pts;
+    });
+    up["correct"] = Q.a; up["state"] = "reveal";
+    return H.ref.update(up);
+  }).then(() => {
+    document.querySelectorAll(".opt").forEach((el,i) => el.classList.add(i === Q.a ? "right" : "dim"));
+    $("btnReveal").style.display = "none";
+    $("btnNext").style.display = "";
+    $("btnNext").textContent = H.q + 1 >= QUESTIONS.length ? "Lihat Hasil Akhir" : "Soal Berikutnya";
+  });
+}
+$("btnNext").onclick = () => nextQuestion();
+
+function renderTracks() {
+  const gs = sortedGroups(), max = QUESTIONS.length * 1.5;
+  $("hTracks").innerHTML = gs.map(g => {
+    const pct = Math.min((g.score || 0) / max, 1) * 86;
+    const add = H.revealed && g.last ? `<span class="pts">+${g.last}</span>` : "";
+    return `<div class="track" style="border-color:${COLORS[g.color % MAXG]}">
+      <div class="runner" style="left:${pct}%">\u{1F3C3}<span style="background:${COLORS[g.color % MAXG]}">${esc(g.name)} - ${g.score || 0}</span></div>${add}</div>`;
+  }).join("");
+}
+
+function finish() {
+  clearInterval(H.timer);
+  H.ref.update({state:"finished"});
+  const gs = sortedGroups().sort((a,b) => (b.score||0) - (a.score||0));
+  const order = [1,0,2], heights = [200,260,150], medals = ["\u{1F948}","\u{1F947}","\u{1F949}"];
+  $("hPodium").innerHTML = order.filter(i => gs[i]).map((i,k) => {
+    const g = gs[i], m = medals[order.indexOf(i)];
+    return `<div class="pod" style="background:${COLORS[g.color % MAXG]};height:${heights[order.indexOf(i)]}px"><div style="font-size:1.8em">${m}</div>${esc(g.name)}<br>${g.score||0} poin</div>`;
+  }).join("");
+  $("hRank").innerHTML = gs.slice(3).map((g,i) => `<span class="chip" style="background:${COLORS[g.color % MAXG]}">${i+4}. ${esc(g.name)} (${g.score||0})</span>`).join("");
+  show("hEnd");
+}
+
+/* ============ 5. SISI SISWA (CHROMEBOOK) ============ */
+let S = {code:null, gid:null, ref:null, name:"", color:0, answered:-1, q:-2};
+
+$("btnEnter").onclick = () => {
+  const code = $("inCode").value.trim(), name = $("inName").value.trim();
+  const err = $("joinErr"); err.textContent = "";
+  if (!db) return;
+  if (!/^\d{4}$/.test(code)) { err.textContent = "Kode harus 4 angka."; return; }
+  if (!name) { err.textContent = "Isi nama kelompok dulu."; return; }
+  db.ref("rooms/" + code).once("value").then(s => {
+    if (!s.exists()) { err.textContent = "Kode tidak ditemukan. Cek lagi kode di layar IFP."; return; }
+    const v = s.val();
+    if (v.state !== "lobby") { err.textContent = "Permainan sudah dimulai."; return; }
+    const groups = v.groups || {}, n = Object.keys(groups).length;
+    if (n >= MAXG) { err.textContent = "Ruangan penuh (maksimal " + MAXG + " kelompok)."; return; }
+    const used = Object.values(groups).map(g => g.color);
+    let color = 0; while (used.includes(color) && color < MAXG - 1) color++;
+    const ref = db.ref("rooms/" + code + "/groups").push();
+    return ref.set({name, color, score:0, last:0, joined:firebase.database.ServerValue.TIMESTAMP}).then(() => {
+      S = {code, gid:ref.key, ref:db.ref("rooms/" + code), name, color, answered:-1, q:-2};
+      startPlay();
+    });
+  }).catch(() => { err.textContent = "Gagal terhubung. Periksa internet atau aturan database."; });
+};
+
+function startPlay() {
+  show("play");
+  $("pBar").style.background = COLORS[S.color];
+  $("pName").textContent = S.name;
+  $("pAns").innerHTML = LETTERS.map((l,i) =>
+    `<button class="ans" data-i="${i}" style="background:${ANS_COLORS[i]}" aria-label="Jawaban ${l}">${SHAPES[i]}<small>${l}</small></button>`).join("");
+  $("pAns").querySelectorAll(".ans").forEach(b => b.onclick = () => sendAnswer(+b.dataset.i));
+  let room = {}, me = {};
+  const draw = () => drawPlay(room, me);
+  S.ref.on("value", s => { room = s.val() || {}; me = (room.groups && room.groups[S.gid]) || {}; draw(); });
+}
+
+function sendAnswer(i) {
+  if (S.answered >= 0) return;
+  S.answered = i;
+  S.ref.child("answers/" + S.q + "/" + S.gid).set({c:i, t:firebase.database.ServerValue.TIMESTAMP});
+  document.querySelectorAll(".ans").forEach(b => { b.disabled = true; if (+b.dataset.i === i) b.classList.add("me"); });
+  $("pMsg").style.display = "flex"; $("pAns").style.display = "none";
+  $("pMsg").innerHTML = "Jawaban terkirim \u2713<br><span class='mut' style='font-size:.6em'>Tunggu hasil di layar IFP</span>";
+}
+
+function drawPlay(room, me) {
+  $("pScore").textContent = "Poin: " + (me.score || 0);
+  const msg = $("pMsg"), ans = $("pAns");
+  if (room.state === "lobby") {
+    msg.style.display = "flex"; ans.style.display = "none";
+    msg.innerHTML = "Kamu sudah masuk!<br><span class='mut' style='font-size:.6em'>Tunggu guru memulai permainan</span>";
+  } else if (room.state === "question") {
+    if (S.q !== room.qIndex) {
+      S.q = room.qIndex; S.answered = -1;
+      document.querySelectorAll(".ans").forEach(b => { b.disabled = false; b.classList.remove("me"); });
+    }
+    if (S.answered < 0) { msg.style.display = "none"; ans.style.display = "grid"; }
+  } else if (room.state === "reveal") {
+    msg.style.display = "flex"; ans.style.display = "none";
+    if (S.answered < 0) msg.innerHTML = "Waktu habis<br><span class='mut' style='font-size:.6em'>Kamu belum menjawab</span>";
+    else if (S.answered === room.correct) msg.innerHTML = "<span style='color:var(--ok)'>Benar!</span><br>+" + (me.last || 1) + " poin \u{1F3C3}";
+    else msg.innerHTML = "<span style='color:var(--no)'>Kurang tepat</span><br><span class='mut' style='font-size:.6em'>Jawaban benar: " + LETTERS[room.correct] + "</span>";
+  } else if (room.state === "finished") {
+    const gs = Object.values(room.groups || {}).sort((a,b) => (b.score||0) - (a.score||0));
+    const rank = gs.findIndex(g => g.name === S.name && (g.score||0) === (me.score||0)) + 1;
+    msg.style.display = "flex"; ans.style.display = "none";
+    msg.innerHTML = "Selesai!<br>Peringkat " + (rank || "-") + " dari " + gs.length + "<br><span class='mut' style='font-size:.6em'>Lihat layar IFP</span>";
+  }
+}
+</script>
+</body>
+</html>
