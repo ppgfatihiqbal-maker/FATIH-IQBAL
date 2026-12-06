@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LK 1 Pemetaan Awal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#17282d;--mute:#5b6c70;--line:#d5dedd;--brand:#0f5b66;--brand-ink:#fff;--accent:#e3a72f;--ok:#1f7a4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191b;--card:#172427;--ink:#e6efee;--mute:#9bb0b3;--line:#2a3b3e;--brand:#4fb3bf;--brand-ink:#08161a;--accent:#f0bb4a;--ok:#5fd08f}}
+:root[data-theme="dark"]{--bg:#10191b;--card:#172427;--ink:#e6efee;--mute:#9bb0b3;--line:#2a3b3e;--brand:#4fb3bf;--brand-ink:#08161a;--accent:#f0bb4a;--ok:#5fd08f}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:32px 20px 24px;background:var(--brand);color:var(--brand-ink)}
+header>div,main,nav>div{max-width:760px;margin:0 auto}
+h1{font:700 clamp(1.6rem,5vw,2.3rem)/1.2 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+header p{margin:0;opacity:.9}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+nav>div{display:flex;gap:6px;overflow-x:auto;align-items:center}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a.done{border-color:var(--ok);color:var(--ok)}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+main{padding:20px 16px 80px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 18px}
+h2{font:700 1.35rem/1.25 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+.time{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+.lead{margin:0 0 14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+.hint{display:block;font-weight:400;color:var(--mute);font-size:.88rem}
+input[type=text],input[type=url],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.crit{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.crit select{width:auto;min-width:210px}
+.total{margin-top:14px;font-weight:700;font-size:1.1rem}
+button{font:600 1rem Figtree,system-ui,sans-serif;border:0;border-radius:8px;padding:11px 18px;cursor:pointer;background:var(--brand);color:var(--brand-ink)}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#out{min-height:220px;font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace}
+.msg{color:var(--ok);font-weight:600;margin-top:10px;min-height:1.4em}
+@media print{nav,.bar,.row,#sumsec{display:none}body{background:#fff;color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}section{break-inside:avoid;border-color:#999}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>LK 1: Pemetaan Awal</h1>
+<p>Isi bertahap mengikuti alur sesi. Jawaban tersimpan otomatis di perangkat ini.</p><p>Diisi saat ice breaking 1 (09.40–09.55). Pindai QR dari layar untuk membuka LK ini.</p>
+</div></header>
+<nav><div id="tabs"></div></nav>
+<div class="bar"><i id="prog"></i></div>
+<main id="main"></main>
+<script>
+var S=[
+{id:"id",t:"Identitas Peserta",w:"Sebelum mulai",f:[
+["nama","text","Nama lengkap"],["sekolah","text","Asal sekolah"],["mapel","text","Mata pelajaran dan kelas yang diampu"],["kontak","text","Nomor HP atau email"]]},
+{id:"a",t:"A. Asesmen Awal",w:"09.40–09.55 · Ice breaking 1",d:"Bukan penilaian. Hasilnya dipakai fasilitator untuk mengetahui titik awal peserta. Jawab jujur dan singkat.",rate:[["r1","Membuat kuis atau game interaktif (Kahoot, Wordwall, dan sejenisnya)"],["r2","Membuat desain atau presentasi dengan Canva atau sejenisnya"],["r3","Membagikan karya digital lewat tautan atau QR"],["r4","Menilai kualitas media digital dengan kriteria yang jelas"]],q:[["q1","Manakah yang termasuk media pembelajaran digital?",["Papan tulis dan kapur","Buku cetak","Kuis interaktif yang dikerjakan siswa lewat HP","Poster dari kertas"],2],["q2","Kriteria kesesuaian pada media yang baik berarti media...",["Memakai banyak animasi","Cocok dengan materi, usia, dan kondisi siswa","Menggunakan aplikasi berbayar","Dibuat secepat mungkin"],1],["q3","Media yang interaktif ditandai dengan...",["Siswa hanya melihat slide","Guru membacakan seluruh isi","Ada musik latar","Siswa menjawab, memilih, atau mencocokkan sendiri"],3],["q4","Langkah pertama yang tepat sebelum membuat media digital adalah...",["Menentukan tujuan pembelajaran","Memilih template","Mengunduh aplikasi baru","Menambah gambar"],0],["q5","Tautan karya yang akan dibagikan sebaiknya...",["Hanya bisa dibuka pemilik","Dikirim sebagai tangkapan layar","Dapat dibuka tanpa meminta izin akses","Disimpan di galeri HP"],2]],f:[
+["a1","area","Media digital apa yang sudah pernah Anda gunakan untuk mengajar?"],
+["a2","radio","Seberapa sering Anda memakainya?",["Belum pernah","Jarang","Kadang-kadang","Sering"]],
+["a3","area","Kendala terbesar Anda dalam memakai media digital"]]},
+{id:"b",t:"B. Catatan Materi",w:"09.55–10.25 · Penyampaian materi",d:"Lengkapi sambil menyimak materi.",f:[
+["b1","area","Pengertian media pembelajaran digital menurut Anda sendiri"],
+["b2","area","Tujuan: apa artinya bagi media yang baik?"],
+["b3","area","Kesesuaian: dengan materi, usia, dan kondisi siswa"],
+["b4","area","Interaktif: bagaimana siswa terlibat aktif?"],
+["b5","area","Mudah dipakai: apa tandanya?"],
+["b6","area","Dua contoh media digital yang menarik, beserta kegunaannya"]]},
+{id:"c",t:"C. Catatan Tutorial",w:"10.25–10.55 · Tutorial langkah demi langkah",d:"Ikuti demo di layar sambil mencatat.",f:[
+["c1","text","Alat yang didemokan","Canva, Wordwall, dan sebagainya"],
+["c2","area","Langkah-langkah pokok yang perlu diingat","Tulis satu langkah per baris"],
+["c3","area","Fitur yang paling berguna untuk kelas Anda"],
+["c4","area","Bagian yang masih membingungkan (tanyakan saat praktik)"]]},
+{id:"d",t:"D. Rancangan Media",w:"11.05–11.35 · Praktik membuat karya",d:"Isi singkat di awal praktik, sebelum mulai membuat.",f:[
+["d1","text","Mata pelajaran dan kelas"],["d2","text","Topik atau materi"],
+["d3","area","Tujuan pembelajaran yang ingin dicapai"],
+["d4","text","Jenis media","Kuis, game, poster, presentasi, video, dan sebagainya"],
+["d5","text","Alat yang digunakan"],
+["d6","area","Bentuk interaksi siswa","Menjawab, mencocokkan, memilih, mengurutkan, dan sebagainya"]]},
+{id:"e",t:"E. Hasil Karya",w:"11.35–11.50 · Pengisian LK",d:"Pastikan tautan dapat dibuka tanpa meminta izin akses.",f:[
+["e1","text","Judul media"],["e2","url","Tautan karya","https://"],
+["e3","area","Deskripsi singkat media (2–3 kalimat)"],
+["e4","area","Rencana penggunaan di kelas","Kapan, bagaimana, dan berapa lama"]]},
+{id:"f",t:"F. Penilaian Mandiri Karya",w:"11.35–11.50 · Pengisian LK",d:"Beri skor 1–4 (1 belum sesuai, 2 cukup, 3 baik, 4 sangat baik), lalu tulis alasan singkat.",score:[
+["f1","Tujuan","Media mendukung tujuan pembelajaran yang jelas."],
+["f2","Kesesuaian","Isi dan tampilan cocok dengan materi dan usia siswa."],
+["f3","Interaktif","Siswa terlibat aktif, tidak hanya menonton."],
+["f4","Mudah dipakai","Petunjuk jelas dan bisa dijalankan dengan perangkat di sekolah."]],
+f:[["f5","area","Perbaikan yang akan Anda lakukan setelah pelatihan"]]},
+{id:"g",t:"G. Refleksi dan Kesimpulan",w:"11.50–12.00 · Presentasi karya dan penutup",f:[["g0","area","Catatan dari presentasi karya","Hal menarik dan saran untuk karya peserta yang tampil"],
+["g1","area","Tiga hal baru yang Anda pelajari hari ini"],
+["g2","area","Satu hal yang akan langsung diterapkan di kelas minggu depan"],
+["g3","area","Dukungan atau pelatihan lanjutan yang dibutuhkan"],
+["g4","area","Kesan dan saran untuk pelatihan ini"]]}
+];
+S=S.filter(function(x){return ["id","a"].indexOf(x.id)>-1});
+var KEY="lk1-mpd-v1",D={};
+try{D=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){D={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function field(x){var k=x[0],ty=x[1],lb=x[2],h=x[3],v=D[k]||"",hint=(ty!="radio"&&h)?'<span class="hint">'+esc(h)+'</span>':"";
+var o='<label for="'+k+'">'+esc(lb)+hint+'</label>';
+if(ty=="area")return o+'<textarea id="'+k+'" data-k="'+k+'">'+esc(v)+'</textarea>';
+if(ty=="radio")return '<label>'+esc(lb)+'</label><div class="opts">'+h.map(function(r){return '<label><input type="radio" name="'+k+'" data-k="'+k+'" value="'+esc(r)+'"'+(v==r?" checked":"")+'> '+esc(r)+'</label>'}).join("")+'</div>';
+return o+'<input type="'+(ty=="url"?"url":"text")+'" id="'+k+'" data-k="'+k+'" value="'+esc(v)+'"'+(ty=="url"?' placeholder="https://"':"")+'>'}
+var m=document.getElementById("main"),tabs=document.getElementById("tabs");
+S.forEach(function(s){
+tabs.insertAdjacentHTML("beforeend",'<a href="#'+s.id+'" data-t="'+s.id+'">'+esc(s.t.split(".")[0].length<3?s.t.split(".")[0]:"Data")+'</a>');
+var h='<section id="'+s.id+'"><h2>'+esc(s.t)+'</h2><p class="time">'+esc(s.w||"")+'</p>'+(s.d?'<p class="lead">'+esc(s.d)+'</p>':"");
+if(s.rate){h+='<p class="lead"><b>Penilaian diri.</b> Skor 1 belum pernah, 2 pernah mencoba, 3 bisa, 4 sangat mahir.</p>';s.rate.forEach(function(c){var k=c[0];h+='<div class="crit"><label for="'+k+'">'+esc(c[1])+'</label><select id="'+k+'" data-k="'+k+'"><option value="">Pilih skor</option>'+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(D[k]==n?" selected":"")+'>'+n+'</option>'}).join("")+'</select></div>'})}
+if(s.q){h+='<p class="lead" style="margin-top:18px"><b>Soal pengetahuan.</b> Pilih satu jawaban.</p>';s.q.forEach(function(c,i){var k=c[0];h+='<label>'+(i+1)+'. '+esc(c[1])+'</label><div class="opts" style="flex-direction:column">'+c[2].map(function(r,j){return '<label><input type="radio" name="'+k+'" data-k="'+k+'" value="'+j+'"'+(D[k]==String(j)?" checked":"")+'> '+esc(r)+'</label>'}).join("")+'</div>'})}
+if(s.score){s.score.forEach(function(c){var k=c[0];h+='<div class="crit"><label for="'+k+'">'+esc(c[1])+'<span class="hint">'+esc(c[2])+'</span></label><select id="'+k+'" data-k="'+k+'" data-s="1"><option value="">Pilih skor</option>'+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(D[k]==n?" selected":"")+'>'+n+'</option>'}).join("")+'</select><textarea id="'+k+'r" data-k="'+k+'r" placeholder="Alasan singkat" style="min-height:56px;margin-top:8px">'+esc(D[k+"r"]||"")+'</textarea></div>'});h+='<div class="total" id="tot"></div>'}
+(s.f||[]).forEach(function(x){h+=field(x)});
+m.insertAdjacentHTML("beforeend",h+"</section>")});
+m.insertAdjacentHTML("beforeend",'<section id="sumsec"><h2>Kirim Jawaban</h2><p class="lead">Buat ringkasan, salin, lalu tempelkan ke Form dari fasilitator. Kirim ringkasan setelah asesmen awal selesai (sekitar 09.55) agar fasilitator mengetahui titik awal peserta.</p><div class="row" style="margin-top:0"><button id="mk">Buat ringkasan</button><button class="alt" id="cp">Salin</button><button class="alt" id="pr">Cetak / simpan PDF</button><button class="alt" id="rs">Hapus semua isian</button></div><textarea id="out" readonly placeholder="Ringkasan jawaban muncul di sini."></textarea><div class="msg" id="msg"></div></section>');
+function total(){var t=0,n=0,fs=S.filter(function(x){return x.id=="f"})[0];if(!fs)return;fs.score.forEach(function(c){var v=+D[c[0]];if(v){t+=v;n++}});document.getElementById("tot").textContent="Total skor: "+t+" / 16"+(n<4?" ("+n+" dari 4 kriteria terisi)":"")}
+function filled(s){var ks=(s.rate||[]).concat(s.q||[],s.score||[]).map(function(c){return c[0]}).concat((s.f||[]).map(function(x){return x[0]}));return ks.length&&ks.every(function(k){return D[k]&&String(D[k]).trim()})}
+function upd(){var n=0;S.forEach(function(s){var d=filled(s);if(d)n++;var a=tabs.querySelector('[data-t="'+s.id+'"]');a.classList.toggle("done",!!d)});document.getElementById("prog").style.width=(n/S.length*100)+"%";total()}
+m.addEventListener("input",function(e){var k=e.target.getAttribute("data-k");if(!k)return;D[k]=e.target.value;save();upd()});
+function sum(){var o="LK 1 PEMETAAN AWAL - MEDIA PEMBELAJARAN DIGITAL\n";S.forEach(function(s){o+="\n== "+s.t+" ==\n";(s.rate||[]).forEach(function(c){o+="Penilaian diri - "+c[1]+": "+(D[c[0]]||"-")+"\n"});var qs=0;(s.q||[]).forEach(function(c){var a=D[c[0]],has=a!==undefined&&a!=="";if(has&&+a==c[3])qs++;o+="Soal "+c[0].slice(1)+": "+(has?String.fromCharCode(65+ +a):"-")+"\n"});if(s.q)o+="Skor pengetahuan: "+qs+" / "+s.q.length+"\n";(s.score||[]).forEach(function(c){o+=c[1]+": "+(D[c[0]]||"-")+(D[c[0]+"r"]?" ("+D[c[0]+"r"]+")":"")+"\n"});if(s.score)o+="Total skor: "+document.getElementById("tot").textContent.replace("Total skor: ","")+"\n";(s.f||[]).forEach(function(x){o+=x[2]+": "+(D[x[0]]||"-")+"\n"})});return o}
+var out=document.getElementById("out"),msg=document.getElementById("msg");
+document.getElementById("mk").onclick=function(){out.value=sum();msg.textContent=""};
+document.getElementById("cp").onclick=function(){out.value=sum();out.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+if(!ok&&navigator.clipboard){navigator.clipboard.writeText(out.value).then(function(){msg.textContent="Tersalin."},function(){msg.textContent="Tekan Ctrl+C (atau tahan lalu pilih Salin) untuk menyalin teks yang terpilih."});return}
+msg.textContent=ok?"Tersalin.":"Tekan Ctrl+C (atau tahan lalu pilih Salin) untuk menyalin teks yang terpilih."};
+document.getElementById("pr").onclick=function(){msg.textContent="Untuk menyimpan PDF, gunakan menu Export → PDF pada halaman artifact ini."};
+var armed=false;document.getElementById("rs").onclick=function(){if(!armed){armed=true;this.textContent="Tekan lagi untuk menghapus";setTimeout(function(){armed=false;document.getElementById("rs").textContent="Hapus semua isian"},4000);return}D={};save();location.reload()};
+upd();
+</script>
+</body>
+</html>
